@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Помощник для похудения</title>
+<link rel="icon" href="beach.jpg">
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; background: url('beach.jpg') no-repeat center center fixed; background-size: cover; margin: 0; padding: 20px; color: #333; min-height: 100vh; position: relative; overflow-x: hidden; }
+  .container { max-width: 700px; margin: 0 auto; background: rgba(255, 255, 255, 0.93); padding: 30px; border-radius: 20px; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18); position: relative; z-index: 1; }
+  h1 { color: #163B58; text-align: center; margin-bottom: 5px; }
+  h2, h3 { color: #163B58; }
+  h3 { margin-top: 20px; }
+  #greeting { text-align: center; font-size: 20px; color: #163B58; margin-bottom: 25px; font-weight: bold; }
+  .tabs { display: flex; margin-bottom: 25px; gap: 10px; flex-wrap: wrap; }
+  .tab { flex: 1; min-width: 120px; padding: 12px 5px; text-align: center; cursor: pointer; background: white; border: 2px solid #163B58; color: #163B58; font-size: 15px; border-radius: 12px; font-weight: bold; transition: all 0.3s ease; }
+  .tab:hover { background: #eef2f5; }
+  .tab.active { background: #163B58; color: white; border-color: #163B58; box-shadow: 0 4px 10px rgba(22, 59, 88, 0.3); }
+  .content { display: none; animation: fadeIn 0.4s; }
+  .content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  label { display: block; margin: 12px 0 5px; font-weight: bold; color: #163B58; }
+  input, select { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #a3e4d7; border-radius: 10px; box-sizing: border-box; background: rgba(255, 255, 255, 0.95); }
+  input:focus, select:focus { outline: none; border-color: #163B58; box-shadow: 0 0 5px rgba(22, 59, 88, 0.3); }
+  button { background: #163B58; color: white; padding: 12px 25px; font-size: 17px; border: none; border-radius: 12px; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 10px rgba(22, 59, 88, 0.2); transition: background 0.3s; }
+  button:hover { background: #1a4563; }
+  .result, .diary, .food-list { background: rgba(248, 249, 250, 0.95); padding: 20px; border-radius: 15px; margin-top: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  .food-item, .diary-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #e0e0e0; }
+  .food-item:last-child, .diary-item:last-child { border-bottom: none; }
+  .food-name { flex: 1; }
+  .food-cal { color: #666; margin-right: 10px; }
+  .select-btn { background: #163B58; padding: 6px 15px; font-size: 14px; margin: 0; box-shadow: none; }
+  .select-btn:hover { background: #1a4563; }
+  .total { font-size: 20px; font-weight: bold; color: #163B58; margin-top: 15px; text-align: right; }
+  .search-btn { background: #163B58; margin-bottom: 15px; }
+  .chart-box { background: rgba(250, 251, 252, 0.95); padding: 15px; border-radius: 15px; margin-top: 15px; overflow-x: auto; border: 1px solid #a3e4d7; }
+  details { margin-top: 15px; }
+  details > summary { cursor: pointer; font-weight: bold; color: #163B58; background: rgba(232, 240, 245, 0.95); padding: 12px 15px; border-radius: 12px; border-left: 5px solid #163B58; list-style: none; display: flex; align-items: center; gap: 8px; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: '▶'; font-size: 12px; transition: transform 0.2s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  .summary { background: rgba(232, 240, 245, 0.95); padding: 20px; border-radius: 15px; margin-top: 15px; line-height: 1.8; font-size: 17px; border-left: 5px solid #163B58; }
+  .plus { color: #a85a5a; font-weight: bold; }
+  .minus { color: #5a8a6a; font-weight: bold; }
+  .delete-btn { background: #a85a5a; }
+  .delete-btn:hover { background: #8a4545; }
+  .progress-container { background: rgba(232, 240, 245, 0.95); border-radius: 15px; height: 25px; width: 100%; margin-top: 15px; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); }
+  .progress-bar { background: linear-gradient(90deg, #1a4563, #163B58); height: 100%; border-radius: 15px; transition: width 0.5s ease; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold; }
+  .quote-box { background: rgba(253, 246, 227, 0.95); padding: 15px; border-radius: 12px; margin-top: 15px; font-style: italic; color: #5d4037; text-align: center; border-left: 5px solid #d4b483; }
+  .balance-box { background: rgba(244, 247, 249, 0.95); padding: 20px; border-radius: 15px; margin-top: 15px; border-left: 5px solid #163B58; }
+  .balance-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e0e0e0; font-size: 17px; }
+  .balance-row:last-child { border-bottom: none; }
+  .balance-result { font-size: 19px; font-weight: bold; margin-top: 10px; padding: 10px; border-radius: 10px; text-align: center; }
+  .balance-good { background: rgba(232, 245, 233, 0.95); color: #2e7d32; }
+  .balance-ok { background: rgba(255, 248, 225, 0.95); color: #f57f17; }
+  .balance-bad { background: rgba(255, 235, 238, 0.95); color: #c62828; }
+  .today-balance { background: linear-gradient(135deg, rgba(232, 240, 245, 0.95), rgba(244, 247, 249, 0.95)); padding: 20px; border-radius: 15px; margin-bottom: 20px; text-align: center; border: 2px solid #163B58; }
+  .today-balance-title { font-size: 16px; color: #163B58; margin-bottom: 8px; }
+  .today-balance-value { font-size: 26px; font-weight: bold; color: #163B58; }
+  .today-balance-text { font-size: 17px; margin-top: 8px; color: #163B58; }
+  .scroll-top-btn { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #163B58; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 16px; box-shadow: 0 2px 8px rgba(22, 59, 88, 0.2); transition: all 0.3s; }
+  .scroll-top-btn:hover { background: #1a4563; transform: translateY(-2px); }
+  .water-controls { display: flex; gap: 15px; margin: 20px 0; justify-content: center; }
+  .water-btn { flex: 1; padding: 20px; font-size: 24px; border-radius: 15px; border: none; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+  .water-btn-add { background: #4CAF50; color: white; }
+  .water-btn-add:hover { background: #45a049; transform: translateY(-2px); }
+  .water-btn-remove { background: #f44336; color: white; }
+  .water-btn-remove:hover { background: #da190b; transform: translateY(-2px); }
+  .water-display { text-align: center; font-size: 28px; font-weight: bold; color: #163B58; margin: 20px 0; }
+  .water-progress { background: rgba(232, 240, 245, 0.95); border-radius: 15px; height: 35px; width: 100%; margin: 20px 0; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); }
+  .water-progress-bar { background: linear-gradient(90deg, #4FC3F7, #0288D1); height: 100%; border-radius: 15px; transition: width 0.5s ease; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; font-weight: bold; }
+  .water-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #e0e0e0; }
+  .water-item:last-child { border-bottom: none; }
+  .water-time { color: #666; font-size: 14px; }
+  .water-amount { font-weight: bold; color: #0288D1; }
+  .water-settings { background: rgba(244, 247, 249, 0.95); padding: 15px; border-radius: 12px; margin-top: 15px; }
+  .emotion-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .emotion-btn { background: #eef2f5; color: #163B58; border: 1px solid #163B58; padding: 10px 15px; border-radius: 20px; cursor: pointer; font-size: 15px; transition: all 0.2s; margin-top: 0; box-shadow: none; }
+  .emotion-btn:hover { background: #163B58; color: white; }
+  .action-item { background: #f0f8ff; padding: 15px; border-radius: 12px; margin-bottom: 12px; border-left: 5px solid #4CAF50; color: #333; font-size: 16px; line-height: 1.5; display: flex; justify-content: space-between; align-items: center; }
+  .delete-emotion, .delete-x { background: none; border: none; color: #a85a5a; font-size: 20px; cursor: pointer; padding: 0 8px; margin: 0; box-shadow: none; }
+  .delete-emotion:hover, .delete-x:hover { color: #c62828; transform: none; }
+  .add-action-form { background: rgba(244, 247, 249, 0.95); padding: 15px; border-radius: 12px; margin-top: 20px; }
+  .item-actions, .list-actions { display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Помощник для похудения</h1>
+  <div id="greeting"></div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('calc', event)">🧮 Расчёты</button>
+    <button class="tab" onclick="showTab('food', event)">🥗 Еда</button>
+    <button class="tab" onclick="showTab('move', event)">🏃‍♀️ Движения</button>
+    <button class="tab" onclick="showTab('water', event)">💧 Вода</button>
+    <button class="tab" onclick="showTab('meds', event)">💊 Препараты</button>
+    <button class="tab" onclick="showTab('craving', event)">🍫 Зажор</button>
+    <button class="tab" onclick="showTab('weightSection', event)">⚖️ Вес</button>
+  </div>
+
+  <div id="calc" class="content active">
+    <h2>Ваши данные</h2>
+    <label>Рост (см):</label><input type="number" id="height">
+    <label>Текущий вес (кг):</label><input type="number" id="currentWeight">
+    <label>Желаемый вес (кг):</label><input type="number" id="goalWeight">
+    <label>Возраст:</label><input type="number" id="age">
+    <label>Пол:</label>
+    <select id="gender"><option value="female">Женский</option><option value="male">Мужской</option></select>
+    <label>Уровень активности:</label>
+    <select id="activity">
+      <option value="1.2">Сидячий (мало движения)</option>
+      <option value="1.375">Умеренный (прогулки, домашние дела)</option>
+      <option value="1.55">Средний (тренировки 3 раза в неделю)</option>
+      <option value="1.725">Активный (тренировки каждый день)</option>
+    </select>
+    <button onclick="calculate()">Рассчитать</button>
+    <div id="result" class="result" style="display:none;"></div>
+    <button class="scroll-top-btn" onclick="scrollToTop()">↑ Наверх</button>
+  </div>
+  <div id="food" class="content">
+    <h2>Еда</h2>
+    <button class="search-btn" onclick="searchCalories()">🔍 Найти калорийность в интернете</button>
+    <details>
+      <summary>Популярные блюда и запись в дневник</summary>
+      <div class="food-list" id="foodList"></div>
+      <h3>Записать в дневник:</h3>
+      <label>Название блюда:</label><input type="text" id="foodName">
+      <label>Количество грамм:</label><input type="number" id="foodGrams">
+      <label>Калорий на 100 грамм:</label><input type="number" id="foodCalPer100">
+      <button onclick="addFood()">Добавить в дневник</button>
+      <button onclick="showAddFoodForm()" style="background:#163B58;">+ Добавить своё блюдо в список</button>
+      <div id="addFoodForm" style="display:none; margin-top:20px; background:rgba(244, 247, 249, 0.95); padding:15px; border-radius:12px;">
+        <h3>Добавить новое блюдо</h3>
+        <label>Название:</label><input type="text" id="newFoodName">
+        <label>Калорий на 100г:</label><input type="number" id="newFoodCal">
+        <button onclick="saveNewFood()">Сохранить</button>
+      </div>
+    </details>
+    <details>
+      <summary>Дневник еды за сегодня</summary>
+      <div class="diary">
+        <div id="diaryList"></div>
+        <div class="total" id="totalCalories">Итого: 0 ккал</div>
+      </div>
+    </details>
+    <div class="balance-box" id="balanceBox">
+      <h3 style="margin-top:0;">📊 Баланс дня</h3>
+      <div class="balance-row"><span>Съедено:</span><span id="balEaten">0 ккал</span></div>
+      <div class="balance-row"><span>Потрачено на движения:</span><span id="balBurned">0 ккал</span></div>
+      <div class="balance-row"><span>Ваша норма для похудения:</span><span id="balNorm">— ккал</span></div>
+      <div class="balance-result" id="balResult">Сначала сделайте расчёт в разделе "Расчёты"</div>
+    </div>
+    <button class="scroll-top-btn" onclick="scrollToTop()">↑ Наверх</button>
+  </div>
+
+  <div id="move" class="content">
+    <h2>Движения</h2>
+    <details>
+      <summary>Популярные занятия и запись в дневник</summary>
+      <div class="food-list" id="activityList"></div>
+      <h3>Записать занятие:</h3>
+      <label>Название занятия:</label><input type="text" id="actName">
+      <label>Калорий в час (примерно):</label><input type="number" id="actCalPerHour">
+      <label>Сколько минут занимались:</label><input type="number" id="actMinutes">
+      <button onclick="addActivity()">Добавить в дневник</button>
+      <button onclick="showAddActForm()" style="background:#163B58;">+ Добавить своё занятие в список</button>
+      <div id="addActForm" style="display:none; margin-top:20px; background:rgba(244, 247, 249, 0.95); padding:15px; border-radius:12px;">
+        <h3>Добавить новое занятие</h3>
+        <label>Название:</label><input type="text" id="newActName">
+        <label>Калорий в час:</label><input type="number" id="newActCal">
+        <button onclick="saveNewAct()">Сохранить</button>
+      </div>
+    </details>
+    <details>
+      <summary>Дневник движений за сегодня</summary>
+      <div class="diary">
+        <div id="actDiaryList"></div>
+        <div class="total" id="totalActCal">Итого сожжено: 0 ккал</div>
+      </div>
+    </details>
+    <button class="scroll-top-btn" onclick="scrollToTop()">↑ Наверх</button>
+  </div>
+  <div id="water" class="content">
+    <h2>Вода</h2>
+    <div class="water-settings">
+      <h3 style="margin-top:0;">Ваша норма:</h3>
+      <label>Сколько мл воды в день вы хотите пить:</label>
+      <input type="number" id="waterGoal" value="2000" step="100">
+      <button onclick="saveWaterGoal()" style="margin-top:10px;">Сохранить норму</button>
+    </div>
+    <div class="water-display" id="waterDisplay">0 / 2000 мл</div>
+    <div class="water-progress"><div class="water-progress-bar" id="waterProgressBar" style="width: 0%;">0%</div></div>
+    <div class="water-controls">
+      <button class="water-btn water-btn-remove" onclick="removeWater()">− Стакан</button>
+      <button class="water-btn water-btn-add" onclick="addWater()">+ Стакан</button>
+    </div>
+    <p style="text-align:center; color:#666; font-size:14px;">1 стакан = 250 мл</p>
+    <div class="diary"><h3>Выпито сегодня:</h3><div id="waterDiaryList"></div><div class="total" id="waterTotal">Итого: 0 мл</div></div>
+    <button class="scroll-top-btn" onclick="scrollToTop()">↑ Наверх</button>
+  </div>
+
+  <div id="meds" class="content">
+    <h2>💊 Препараты</h2>
+    <details>
+      <summary>Профилактические препараты</summary>
+      <div class="food-list" id="preventiveList"></div>
+      <h3>Добавить профилактический:</h3>
+      <label>Название:</label><input type="text" id="newPrevName" placeholder="Например: Витамин D3">
+      <label>Дозировка / примечание (необязательно):</label><input type="text" id="newPrevNote" placeholder="Например: 2000 МЕ, утром">
+      <button onclick="addMed('preventive')">+ Добавить профилактический</button>
+    </details>
+    <details>
+      <summary>Медицинские препараты</summary>
+      <div class="food-list" id="medicalList"></div>
+      <h3>Добавить медицинский:</h3>
+      <label>Название:</label><input type="text" id="newMedName" placeholder="Название препарата">
+      <label>Дозировка / примечание (необязательно):</label><input type="text" id="newMedNote" placeholder="Например: 1 таблетка, после еды">
+      <button onclick="addMed('medical')">+ Добавить медицинский</button>
+    </details>
+    <details>
+      <summary>Приём за сегодня</summary>
+      <div id="todayMedsList"></div>
+      <div class="total" id="medsCounter">Выпито: 0 из 0</div>
+      <div class="progress-container"><div class="progress-bar" id="medsProgressBar" style="width: 0%;">0%</div></div>
+    </details>
+    <details>
+      <summary>История приёма</summary>
+      <div id="medsHistoryList"></div>
+    </details>
+    <button class="scroll-top-btn" onclick="scrollToTop()">↑ Наверх</button>
+  </div>
+
+  <div id="craving" class="content">
+    <h2>Зажор</h2>
+    <h3>Что я сейчас чувствую?</h3>
+    <p style="color:#666; margin-bottom:15px;">Нажмите на то, что откликается. Это просто запись для себя, без оценок.</p>
+    <div class="emotion-buttons">
+      <button class="emotion-btn" onclick="addEmotion('Скука')">Скука</button>
+      <button class="emotion-btn" onclick="addEmotion('Стресс')">Стресс</button>
+      <button class="emotion-btn" onclick="addEmotion('Усталость')">Усталость</button>
+      <button class="emotion-btn" onclick="addEmotion('Обида')">Обида</button>
+      <button class="emotion-btn" onclick="addEmotion('Одиночество')">Одиночество</button>
+      <button class="emotion-btn" onclick="addEmotion('Тревога')">Тревога</button>
+      <button class="emotion-btn" onclick="addEmotion('Радость')">Радость</button>
+    </div>
+    <div class="diary"><h3>Мои чувства сегодня:</h3><div id="emotionList"></div></div>
+    <h3>Что сделать вместо еды:</h3>
+    <p style="color:#666; margin-bottom:15px;">Просто выберите одно действие и попробуйте сделать его прямо сейчас.</p>
+    <div id="actionList"></div>
+    <div class="add-action-form">
+      <h3 style="margin-top:0;">Добавить своё действие:</h3>
+      <label>Например: Скандинавская ходьба, степпер...</label>
+      <input type="text" id="newActionText" placeholder="Введите ваше действие">
+      <button onclick="addCustomAction()">Добавить в список</button>
+    </div>
+    <button class="scroll-top-btn" onclick="scrollToTop()">↑ Наверх</button>
+  </div>
+
+  <div id="weightSection" class="content">
+    <h2>Вес</h2>
+    <div class="today-balance" id="todayBalanceCard">
+      <div class="today-balance-title">Сегодняшний баланс калорий</div>
+      <div class="today-balance-value" id="todayBalanceValue">0 ккал</div>
+      <div class="today-balance-text" id="todayBalanceText">Запишите еду и движения, чтобы увидеть результат</div>
+    </div>
+    <h3>Добавить новую запись:</h3>
+    <label>Дата:</label><input type="date" id="wDate">
+    <label>Вес (кг):</label><input type="number" step="0.1" id="wValue">
+    <button onclick="addWeight()">Добавить запись</button>
+    <div class="summary" id="wSummary"></div>
+    <div id="progressBlock" style="display:none;">
+      <h3>Ваш прогресс к цели:</h3>
+      <div class="progress-container"><div class="progress-bar" id="progressBar" style="width: 0%;">0%</div></div>
+      <div class="quote-box" id="quoteBox"></div>
+    </div>
+    <h3>График:</h3>
+    <div class="chart-box" id="chartBox"></div>
+    <details>
+      <summary>История замеров</summary>
+      <div class="diary"><div id="wHistory"></div></div>
+    </details>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <button onclick="showAllData()" style="background:#1a4563; margin-top:10px;">📋 Показать все данные</button>
+      <button onclick="clearAllData()" style="background:#a85a5a; margin-top:10px;">🗑 Удалить все данные</button>
+    </div>
+    <div id="allDataBox" style="display:none; margin-top:15px;"></div>
+    <button class="scroll-top-btn" onclick="scrollToTop()">↑ Наверх</button>
+  </div>
+</div>
+
+<script>
+  const defaultFoods = [
+    {name: "Гречка с мясом", cal: 150}, {name: "Плов", cal: 180}, {name: "Котлеты мясные", cal: 220},
+    {name: "Манты", cal: 230}, {name: "Тыква запечённая с чесноком", cal: 45}, {name: "Тыквенные оладьи", cal: 130},
+    {name: "Рассольник", cal: 60}, {name: "Борщ", cal: 70}, {name: "Куриный бульон", cal: 35},
+    {name: "Картофельное пюре", cal: 110}, {name: "Макароны с сыром", cal: 160}, {name: "Салат овощной", cal: 35},
+    {name: "Омлет", cal: 150}, {name: "Творог 5%", cal: 120}, {name: "Йогурт натуральный", cal: 60},
+    {name: "Хлеб чёрный", cal: 220}, {name: "Хлеб белый", cal: 250}, {name: "Яблоко", cal: 50},
+    {name: "Банан", cal: 90}, {name: "Молоко 2.5%", cal: 52}
+  ];
+  const defaultActivities = [
+    {name: "Ходьба", cal: 250}, {name: "Бодифлекс", cal: 200}, {name: "Степпер", cal: 350},
+    {name: "Прогулка", cal: 180}, {name: "Эспандер", cal: 150}, {name: "Мойка окон", cal: 220},
+    {name: "Мытьё пола", cal: 180}, {name: "Баня с веником", cal: 300}
+  ];
+  const quotes = [
+    "Каждый шаг приближает вас к цели! 🌊",
+    "Вы большая молодец, что заботитесь о себе! 🌸",
+    "Маленькие победы каждый день ведут к большому результату. ⭐",
+    "Ваше здоровье — это ваша главная ценность. 💙",
+    "Не торопитесь, главное — идти вперёд. 🐢",
+    "Вы делаете это для себя, и это прекрасно! 🌟"
+  ];
+  const defaultActions = [
+    'Выпить стакан воды медленными глотками 💧',
+    'Выйти на улицу и прогуляться 5-10 минут 🚶‍♀️',
+    'Позвонить близкому человеку или подруге 📞',
+    'Полежать 10 минут с закрытыми глазами и глубоко подышать 🧘‍♀️',
+    'Написать на бумаге всё, что сейчас в голове 📝',
+    'Сделать лёгкую разминку или просто потянуться 🤸‍♀️',
+    'Заварить себе тёплый травяной чай 🍵'
+  ];
+  const defaultPreventive = [
+    {name: "Витамин D3", note: ""},
+    {name: "Дигидрокверцетин", note: ""},
+    {name: "Омега-3", note: ""}
+  ];
+  function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function showTab(id, e) {
+    document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    e.target.classList.add('active');
+    if (id === 'food' || id === 'weightSection') updateBalance();
+    if (id === 'water') updateWater();
+    if (id === 'craving') loadEmotions();
+    if (id === 'meds') { loadMedsLists(); loadTodayMeds(); loadMedsHistory(); }
+    scrollToTop();
+  }
+  function calculate() {
+    const h = parseFloat(document.getElementById('height').value);
+    const w = parseFloat(document.getElementById('currentWeight').value);
+    const gw = parseFloat(document.getElementById('goalWeight').value);
+    const a = parseFloat(document.getElementById('age').value);
+    const g = document.getElementById('gender').value;
+    const act = parseFloat(document.getElementById('activity').value);
+    if (!h || !w || !gw || !a) { alert('Пожалуйста, заполните все поля'); return; }
+    let bmr = g === 'female' ? 10*w + 6.25*h - 5*a - 161 : 10*w + 6.25*h - 5*a + 5;
+    const calories = Math.round(bmr * act);
+    const caloriesForLoss = calories - 500;
+    const proteins = Math.round(caloriesForLoss * 0.3 / 4);
+    const fats = Math.round(caloriesForLoss * 0.3 / 9);
+    const carbs = Math.round(caloriesForLoss * 0.4 / 4);
+    const toLose = w - gw;
+    const weeks = toLose > 0 ? Math.ceil((toLose * 7700) / (500 * 7)) : 0;
+    localStorage.setItem('calcData', JSON.stringify({h, w, gw, a, g, act, caloriesForLoss}));
+    const res = document.getElementById('result');
+    res.style.display = 'block';
+    res.innerHTML = '<b>Калорий в день для поддержания:</b> ' + calories + ' ккал<br><b>Для похудения:</b> ' + caloriesForLoss + ' ккал<br><b>Белки:</b> ' + proteins + 'г, <b>Жиры:</b> ' + fats + 'г, <b>Углеводы:</b> ' + carbs + 'г<br><b>Сбросить:</b> ' + (toLose > 0 ? toLose.toFixed(1)+'кг' : 'вы у цели!') + '<br><b>Срок:</b> ' + (weeks > 0 ? weeks+' нед.' : '—');
+    updateBalance();
+  }
+  function searchCalories() { window.open('https://www.calorizator.ru/product/all', '_blank'); }
+  function loadFoodList() {
+    const saved = localStorage.getItem('customFoods');
+    const foods = saved ? JSON.parse(saved) : defaultFoods;
+    const list = document.getElementById('foodList');
+    list.innerHTML = '';
+    foods.forEach((f, i) => {
+      const div = document.createElement('div');
+      div.className = 'food-item';
+      div.innerHTML = '<span class="food-name">' + f.name + '</span><span class="food-cal">' + f.cal + ' ккал/100г</span><span class="list-actions"><button class="select-btn" onclick="selectFood(' + i + ')">Выбрать</button><button class="delete-x" onclick="deleteFoodFromList(' + i + ')">✕</button></span>';
+      list.appendChild(div);
+    });
+  }
+  function deleteFoodFromList(i) {
+    const saved = localStorage.getItem('customFoods');
+    const foods = saved ? JSON.parse(saved) : [...defaultFoods];
+    if (!confirm('Удалить «' + foods[i].name + '» из списка?')) return;
+    foods.splice(i, 1);
+    localStorage.setItem('customFoods', JSON.stringify(foods));
+    loadFoodList();
+  }
+  function selectFood(i) {
+    const saved = localStorage.getItem('customFoods');
+    const foods = saved ? JSON.parse(saved) : defaultFoods;
+    document.getElementById('foodName').value = foods[i].name;
+    document.getElementById('foodCalPer100').value = foods[i].cal;
+    document.getElementById('foodGrams').focus();
+  }
+  function addFood() {
+    const name = document.getElementById('foodName').value;
+    const grams = parseFloat(document.getElementById('foodGrams').value);
+    const calPer100 = parseFloat(document.getElementById('foodCalPer100').value);
+    if (!name || !grams || !calPer100) { alert('Заполните все поля'); return; }
+    const totalCal = Math.round((grams * calPer100) / 100);
+    const today = new Date().toLocaleDateString('ru-RU');
+    const time = new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+    const diary = JSON.parse(localStorage.getItem('diary') || '[]');
+    diary.push({date: today, time, name, grams, cal: totalCal});
+    localStorage.setItem('diary', JSON.stringify(diary));
+    document.getElementById('foodName').value = '';
+    document.getElementById('foodGrams').value = '';
+    document.getElementById('foodCalPer100').value = '';
+    loadDiary();
+    updateBalance();
+  }
+  function loadDiary() {
+    const diary = JSON.parse(localStorage.getItem('diary') || '[]');
+    const today = new Date().toLocaleDateString('ru-RU');
+    const todayDiary = diary.filter(d => d.date === today);
+    const list = document.getElementById('diaryList');
+    list.innerHTML = '';
+    let total = 0;
+    if (todayDiary.length === 0) { list.innerHTML = '<p style="color:#888;">Пока ничего не записано</p>'; } 
+    else {
+      todayDiary.forEach(d => {
+        const globalIndex = diary.indexOf(d);
+        const div = document.createElement('div');
+        div.className = 'diary-item';
+        div.innerHTML = '<span><b>' + d.time + '</b> — ' + d.name + ' (' + d.grams + 'г)</span><span class="item-actions"><b>' + d.cal + ' ккал</b><button class="delete-x" onclick="deleteFoodEntry(' + globalIndex + ')">✕</button></span>';
+        list.appendChild(div);
+        total += d.cal;
+      });
+    }
+    document.getElementById('totalCalories').textContent = 'Итого: ' + total + ' ккал';
+  }
+  function deleteFoodEntry(index) {
+    const diary = JSON.parse(localStorage.getItem('diary') || '[]');
+    if (!confirm('Удалить запись «' + diary[index].name + '»?')) return;
+    diary.splice(index, 1);
+    localStorage.setItem('diary', JSON.stringify(diary));
+    loadDiary();
+    updateBalance();
+  }
+  function showAddFoodForm() { document.getElementById('addFoodForm').style.display = 'block'; }
+  function saveNewFood() {
+    const name = document.getElementById('newFoodName').value;
+    const cal = parseFloat(document.getElementById('newFoodCal').value);
+    if (!name || !cal) { alert('Заполните все поля'); return; }
+    const saved = localStorage.getItem('customFoods');
+    const foods = saved ? JSON.parse(saved) : [...defaultFoods];
+    foods.push({name, cal});
+    localStorage.setItem('customFoods', JSON.stringify(foods));
+    document.getElementById('newFoodName').value = '';
+    document.getElementById('newFoodCal').value = '';
+    document.getElementById('addFoodForm').style.display = 'none';
+    loadFoodList();
+    alert('Блюдо добавлено!');
+  }
+  function loadActivityList() {
+    const saved = localStorage.getItem('customActs');
+    const acts = saved ? JSON.parse(saved) : defaultActivities;
+    const list = document.getElementById('activityList');
+    list.innerHTML = '';
+    acts.forEach((a, i) => {
+      const div = document.createElement('div');
+      div.className = 'food-item';
+      div.innerHTML = '<span class="food-name">' + a.name + '</span><span class="food-cal">' + a.cal + ' ккал/час</span><span class="list-actions"><button class="select-btn" onclick="selectAct(' + i + ')">Выбрать</button><button class="delete-x" onclick="deleteActFromList(' + i + ')">✕</button></span>';
+      list.appendChild(div);
+    });
+  }
+  function deleteActFromList(i) {
+    const saved = localStorage.getItem('customActs');
+    const acts = saved ? JSON.parse(saved) : [...defaultActivities];
+    if (!confirm('Удалить «' + acts[i].name + '» из списка?')) return;
+    acts.splice(i, 1);
+    localStorage.setItem('customActs', JSON.stringify(acts));
+    loadActivityList();
+  }
+  function selectAct(i) {
+    const saved = localStorage.getItem('customActs');
+    const acts = saved ? JSON.parse(saved) : defaultActivities;
+    document.getElementById('actName').value = acts[i].name;
+    document.getElementById('actCalPerHour').value = acts[i].cal;
+    document.getElementById('actMinutes').focus();
+  }
+  function addActivity() {
+    const name = document.getElementById('actName').value;
+    const calPerHour = parseFloat(document.getElementById('actCalPerHour').value);
+    const minutes = parseFloat(document.getElementById('actMinutes').value);
+    if (!name || !calPerHour || !minutes) { alert('Заполните все поля'); return; }
+    const burned = Math.round((calPerHour / 60) * minutes);
+    const today = new Date().toLocaleDateString('ru-RU');
+    const time = new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+    const diary = JSON.parse(localStorage.getItem('actDiary') || '[]');
+    diary.push({date: today, time, name, minutes, cal: burned});
+    localStorage.setItem('actDiary', JSON.stringify(diary));
+    document.getElementById('actName').value = '';
+    document.getElementById('actCalPerHour').value = '';
+    document.getElementById('actMinutes').value = '';
+    loadActDiary();
+    updateBalance();
+  }
+  function loadActDiary() {
+    const diary = JSON.parse(localStorage.getItem('actDiary') || '[]');
+    const today = new Date().toLocaleDateString('ru-RU');
+    const todayDiary = diary.filter(d => d.date === today);
+    const list = document.getElementById('actDiaryList');
+    list.innerHTML = '';
+    let total = 0;
+    if (todayDiary.length === 0) { list.innerHTML = '<p style="color:#888;">Пока ничего не записано</p>'; } 
+    else {
+      todayDiary.forEach(d => {
+        const globalIndex = diary.indexOf(d);
+        const div = document.createElement('div');
+        div.className = 'diary-item';
+        div.innerHTML = '<span><b>' + d.time + '</b> — ' + d.name + ' (' + d.minutes + ' мин)</span><span class="item-actions"><b>-' + d.cal + ' ккал</b><button class="delete-x" onclick="deleteActEntry(' + globalIndex + ')">✕</button></span>';
+        list.appendChild(div);
+        total += d.cal;
+      });
+    }
+    document.getElementById('totalActCal').textContent = 'Итого сожжено: ' + total + ' ккал';
+  }
+  function deleteActEntry(index) {
+    const diary = JSON.parse(localStorage.getItem('actDiary') || '[]');
+    if (!confirm('Удалить запись «' + diary[index].name + '»?')) return;
+    diary.splice(index, 1);
+    localStorage.setItem('actDiary', JSON.stringify(diary));
+    loadActDiary();
+    updateBalance();
+  }
+  function showAddActForm() { document.getElementById('addActForm').style.display = 'block'; }
+  function saveNewAct() {
+    const name = document.getElementById('newActName').value;
+    const cal = parseFloat(document.getElementById('newActCal').value);
+    if (!name || !cal) { alert('Заполните все поля'); return; }
+    const saved = localStorage.getItem('customActs');
+    const acts = saved ? JSON.parse(saved) : [...defaultActivities];
+    acts.push({name, cal});
+    localStorage.setItem('customActs', JSON.stringify(acts));
+    document.getElementById('newActName').value = '';
+    document.getElementById('newActCal').value = '';
+    document.getElementById('addActForm').style.display = 'none';
+    loadActivityList();
+    alert('Занятие добавлено!');
+  }
+  function saveWaterGoal() {
+    const goal = parseInt(document.getElementById('waterGoal').value);
+    if (!goal || goal < 500) { alert('Норма должна быть не меньше 500 мл'); return; }
+    localStorage.setItem('waterGoal', goal);
+    updateWater();
+    alert('Норма сохранена: ' + goal + ' мл');
+  }
+  function addWater() {
+    const today = new Date().toLocaleDateString('ru-RU');
+    const time = new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+    const diary = JSON.parse(localStorage.getItem('waterDiary') || '[]');
+    diary.push({date: today, time, amount: 250});
+    localStorage.setItem('waterDiary', JSON.stringify(diary));
+    updateWater();
+  }
+  function removeWater() {
+    const diary = JSON.parse(localStorage.getItem('waterDiary') || '[]');
+    const today = new Date().toLocaleDateString('ru-RU');
+    const todayEntries = diary.filter(d => d.date === today);
+    if (todayEntries.length === 0) { alert('Сегодня ещё ничего не выпито'); return; }
+    if (!confirm('Удалить последний стакан?')) return;
+    const lastTodayIndex = diary.length - 1 - [...diary].reverse().findIndex(d => d.date === today);
+    diary.splice(lastTodayIndex, 1);
+    localStorage.setItem('waterDiary', JSON.stringify(diary));
+    updateWater();
+  }
+  function updateWater() {
+    const goal = parseInt(localStorage.getItem('waterGoal')) || 2000;
+    document.getElementById('waterGoal').value = goal;
+    const today = new Date().toLocaleDateString('ru-RU');
+    const diary = JSON.parse(localStorage.getItem('waterDiary') || '[]');
+    const todayEntries = diary.filter(d => d.date === today);
+    const total = todayEntries.reduce((sum, d) => sum + d.amount, 0);
+    document.getElementById('waterDisplay').textContent = total + ' / ' + goal + ' мл';
+    document.getElementById('waterTotal').textContent = 'Итого: ' + total + ' мл (' + todayEntries.length + ' стаканов)';
+    const percent = Math.min((total / goal) * 100, 100);
+    document.getElementById('waterProgressBar').style.width = percent + '%';
+    document.getElementById('waterProgressBar').textContent = Math.round(percent) + '%';
+    const list = document.getElementById('waterDiaryList');
+    list.innerHTML = '';
+    if (todayEntries.length === 0) { list.innerHTML = '<p style="color:#888;">Пока ничего не выпито</p>'; } 
+    else {
+      todayEntries.forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'water-item';
+        div.innerHTML = '<span class="water-time"><b>' + d.time + '</b></span><span class="water-amount">💧 250 мл</span>';
+        list.appendChild(div);
+      });
+    }
+  }
+  function getMeds() { return JSON.parse(localStorage.getItem('meds') || '[]'); }
+  function saveMeds(list) { localStorage.setItem('meds', JSON.stringify(list)); }
+  function loadMedsLists() {
+    const meds = getMeds();
+    const prev = meds.filter(m => m.type === 'preventive');
+    const med = meds.filter(m => m.type === 'medical');
+    const prevList = document.getElementById('preventiveList');
+    prevList.innerHTML = '';
+    if (prev.length === 0) { prevList.innerHTML = '<p style="color:#888;">Список пуст</p>'; }
+    else {
+      prev.forEach(m => {
+        const i = meds.indexOf(m);
+        const div = document.createElement('div');
+        div.className = 'food-item';
+        div.innerHTML = '<span class="food-name"><b>' + m.name + '</b>' + (m.note ? ' <span style="color:#666;font-size:14px;">(' + m.note + ')</span>' : '') + '</span><span class="list-actions"><button class="delete-x" onclick="deleteMed(' + i + ')">✕</button></span>';
+        prevList.appendChild(div);
+      });
+    }
+    const medList = document.getElementById('medicalList');
+    medList.innerHTML = '';
+    if (med.length === 0) { medList.innerHTML = '<p style="color:#888;">Список пуст</p>'; }
+    else {
+      med.forEach(m => {
+        const i = meds.indexOf(m);
+        const div = document.createElement('div');
+        div.className = 'food-item';
+        div.innerHTML = '<span class="food-name"><b>' + m.name + '</b>' + (m.note ? ' <span style="color:#666;font-size:14px;">(' + m.note + ')</span>' : '') + '</span><span class="list-actions"><button class="delete-x" onclick="deleteMed(' + i + ')">✕</button></span>';
+        medList.appendChild(div);
+      });
+    }
+  }
+  function addMed(type) {
+    const name = type === 'preventive' ? document.getElementById('newPrevName').value.trim() : document.getElementById('newMedName').value.trim();
+    const note = type === 'preventive' ? document.getElementById('newPrevNote').value.trim() : document.getElementById('newMedNote').value.trim();
+    if (!name) { alert('Введите название препарата'); return; }
+    const meds = getMeds();
+    meds.push({name, note, type});
+    saveMeds(meds);
+    if (type === 'preventive') { document.getElementById('newPrevName').value = ''; document.getElementById('newPrevNote').value = ''; }
+    else { document.getElementById('newMedName').value = ''; document.getElementById('newMedNote').value = ''; }
+    loadMedsLists();
+    loadTodayMeds();
+    alert('Препарат добавлен!');
+  }
+  function deleteMed(index) {
+    const meds = getMeds();
+    if (!confirm('Удалить «' + meds[index].name + '»?')) return;
+    meds.splice(index, 1);
+    saveMeds(meds);
+    loadMedsLists();
+    loadTodayMeds();
+  }
+  function loadTodayMeds() {
+    const meds = getMeds();
+    const today = new Date().toLocaleDateString('ru-RU');
+    const taken = JSON.parse(localStorage.getItem('medsTaken') || '{}');
+    const todayTaken = taken[today] || [];
+    const list = document.getElementById('todayMedsList');
+    list.innerHTML = '';
+    if (meds.length === 0) {
+      list.innerHTML = '<p style="color:#888;">Список препаратов пуст. Добавьте препараты выше.</p>';
+      document.getElementById('medsCounter').textContent = 'Выпито: 0 из 0';
+      document.getElementById('medsProgressBar').style.width = '0%';
+      document.getElementById('medsProgressBar').textContent = '0%';
+      return;
+    }
+    meds.forEach((m, i) => {
+      const isTaken = todayTaken.includes(i);
+      const div = document.createElement('div');
+      div.className = 'diary-item';
+      div.innerHTML = '<label style="display:flex; align-items:center; gap:10px; margin:0; font-weight:normal; cursor:pointer;"><input type="checkbox" style="width:20px; height:20px;" ' + (isTaken ? 'checked' : '') + ' onchange="toggleMedTaken(' + i + ')"> <b>' + m.name + '</b>' + (m.note ? ' <span style="color:#666;font-size:14px;">(' + m.note + ')</span>' : '') + '</label>';
+      list.appendChild(div);
+    });
+    const count = todayTaken.length;
+    const total = meds.length;
+    document.getElementById('medsCounter').textContent = 'Выпито: ' + count + ' из ' + total;
+    const percent = total > 0 ? Math.round((count / total) * 100) : 0;
+    document.getElementById('medsProgressBar').style.width = percent + '%';
+    document.getElementById('medsProgressBar').textContent = percent + '%';
+  }
+  function toggleMedTaken(index) {
+    const today = new Date().toLocaleDateString('ru-RU');
+    const taken = JSON.parse(localStorage.getItem('medsTaken') || '{}');
+    let todayTaken = taken[today] || [];
+    if (todayTaken.includes(index)) {
+      todayTaken = todayTaken.filter(i => i !== index);
+    } else {
+      todayTaken.push(index);
+    }
+    taken[today] = todayTaken;
+    localStorage.setItem('medsTaken', JSON.stringify(taken));
+    loadTodayMeds();
+    loadMedsHistory();
+  }
+  function loadMedsHistory() {
+    const taken = JSON.parse(localStorage.getItem('medsTaken') || '{}');
+    const meds = getMeds();
+    const list = document.getElementById('medsHistoryList');
+    list.innerHTML = '';
+    const dates = Object.keys(taken).sort().reverse();
+    if (dates.length === 0) { list.innerHTML = '<p style="color:#888;">Пока нет записей</p>'; return; }
+    dates.forEach(date => {
+      const arr = taken[date] || [];
+      const names = arr.map(i => meds[i] ? meds[i].name : '(удалён)').join(', ');
+      const div = document.createElement('div');
+      div.className = 'diary-item';
+      div.innerHTML = '<span><b>' + date + '</b> — ' + (names || 'ничего не выпито') + '</span><button class="delete-x" onclick="deleteMedsDay(\'' + date + '\')">✕</button>';
+      list.appendChild(div);
+    });
+  }
+  function deleteMedsDay(date) {
+    if (!confirm('Удалить запись за ' + date + '?')) return;
+    const taken = JSON.parse(localStorage.getItem('medsTaken') || '{}');
+    delete taken[date];
+    localStorage.setItem('medsTaken', JSON.stringify(taken));
+    loadMedsHistory();
+  }
+  function addWeight() {
+    const date = document.getElementById('wDate').value;
+    const val = parseFloat(document.getElementById('wValue').value);
+    if (!date || !val) { alert('Заполните дату и вес'); return; }
+    const list = JSON.parse(localStorage.getItem('weights') || '[]');
+    list.push({date, val});
+    list.sort((a,b) => a.date.localeCompare(b.date));
+    localStorage.setItem('weights', JSON.stringify(list));
+    document.getElementById('wValue').value = '';
+    renderWeights();
+  }
+  function deleteWeightEntry(index) {
+    const list = JSON.parse(localStorage.getItem('weights') || '[]');
+    if (!confirm('Удалить запись за ' + formatDate(list[index].date) + '?')) return;
+    list.splice(index, 1);
+    localStorage.setItem('weights', JSON.stringify(list));
+    renderWeights();
+  }
+  function formatDate(d) { const parts = d.split('-'); return parts[2] + '.' + parts[1] + '.' + parts[0]; }
+  function renderWeights() {
+    const list = JSON.parse(localStorage.getItem('weights') || '[]');
+    const history = document.getElementById('wHistory');
+    const summary = document.getElementById('wSummary');
+    const chart = document.getElementById('chartBox');
+    const progressBlock = document.getElementById('progressBlock');
+    const calc = JSON.parse(localStorage.getItem('calcData') || 'null');
+    if (list.length === 0) {
+      history.innerHTML = '<p style="color:#888;">Пока нет записей. Добавьте первую!</p>';
+      summary.innerHTML = '<b>Записей пока нет.</b>';
+      chart.innerHTML = '<p style="color:#888; text-align:center;">График появится после первой записи</p>';
+      progressBlock.style.display = 'none';
+      return;
+    }
+    let html = '';
+    for (let i = 0; i < list.length; i++) {
+      const w = list[i];
+      let diff = '';
+      if (i > 0) {
+        const d = (w.val - list[i-1].val).toFixed(1);
+        const cls = d > 0 ? 'plus' : (d < 0 ? 'minus' : '');
+        const sign = d > 0 ? '+' : '';
+        diff = '<span class="' + cls + '">(' + sign + d + ' кг)</span>';
+      }
+      html += '<div class="diary-item"><span><b>' + formatDate(w.date) + '</b></span><span class="item-actions"><b>' + w.val + ' кг</b> ' + diff + '<button class="delete-x" onclick="deleteWeightEntry(' + i + ')">✕</button></span></div>';
+    }
+    history.innerHTML = html;
+    const first = list[0].val;
+    const last = list[list.length-1].val;
+    const lost = (first - last).toFixed(1);
+    let goalLine = '';
+    if (calc && calc.gw) {
+      const remain = (last - calc.gw).toFixed(1);
+      goalLine = '<br><b>До цели осталось:</b> ' + (remain > 0 ? remain + ' кг' : 'вы у цели! 🎉');
+      const totalToLose = first - calc.gw;
+      let percent = totalToLose > 0 ? ((first - last) / totalToLose) * 100 : 0;
+      if (percent < 0) percent = 0;
+      if (percent > 100) percent = 100;
+      document.getElementById('progressBar').style.width = percent.toFixed(1) + '%';
+      document.getElementById('progressBar').innerText = percent.toFixed(1) + '%';
+      const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+      document.getElementById('quoteBox').innerText = randomQuote;
+      progressBlock.style.display = 'block';
+    } else { progressBlock.style.display = 'none'; }
+    summary.innerHTML = '<b>Первая запись:</b> ' + first + ' кг (' + formatDate(list[0].date) + ')<br><b>Последняя запись:</b> ' + last + ' кг (' + formatDate(list[list.length-1].date) + ')<br><b>С начала записей:</b> ' + (lost > 0 ? '−' + lost + ' кг' : (lost < 0 ? '+' + Math.abs(lost) + ' кг' : 'без изменений')) + goalLine;
+    drawChart(list, chart);
+  }
+  function drawChart(list, container) {
+    const W = 600, H = 300;
+    const padL = 50, padR = 30, padT = 30, padB = 50;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
+    const vals = list.map(l => l.val);
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (min === max) { min -= 2; max += 2; }
+    const range = max - min;
+    min -= range * 0.1; max += range * 0.1;
+    const n = list.length;
+    const points = list.map((l, i) => {
+      const x = n === 1 ? padL + innerW/2 : padL + (i * innerW / (n - 1));
+      const y = padT + innerH - ((l.val - min) / (max - min)) * innerH;
+      return {x, y, val: l.val, date: l.date};
+    });
+    let svg = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="display:block; margin:0 auto;">';
+    svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (H-padB) + '" stroke="#163B58" stroke-width="2"/>';
+    svg += '<line x1="' + padL + '" y1="' + (H-padB) + '" x2="' + (W-padR) + '" y2="' + (H-padB) + '" stroke="#163B58" stroke-width="2"/>';
+    for (let i = 0; i <= 4; i++) {
+      const v = min + (max - min) * i / 4;
+      const y = padT + innerH - (i * innerH / 4);
+      svg += '<text x="' + (padL - 5) + '" y="' + (y + 4) + '" font-size="13" fill="#163B58" text-anchor="end">' + v.toFixed(1) + '</text>';
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W-padR) + '" y2="' + y + '" stroke="rgba(163, 228, 215, 0.5)" stroke-width="1"/>';
+    }
+    let path = '';
+    points.forEach((p, i) => { path += (i === 0 ? 'M' : 'L') + p.x + ',' + p.y + ' '; });
+    svg += '<path d="' + path + '" stroke="#163B58" stroke-width="3" fill="none"/>';
+    points.forEach((p, i) => {
+      svg += '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="#163B58"/>';
+      svg += '<text x="' + p.x + '" y="' + (p.y - 10) + '" font-size="13" fill="#163B58" text-anchor="middle" font-weight="bold">' + p.val + '</text>';
+      if (n <= 10 || i % Math.ceil(n/10) === 0) {
+        svg += '<text x="' + p.x + '" y="' + (H - padB + 18) + '" font-size="11" fill="#163B58" text-anchor="middle">' + formatDate(p.date).slice(0,5) + '</text>';
+      }
+    });
+    svg += '</svg>';
+    container.innerHTML = svg;
+  }
+  function setGreeting() {
+    const hour = new Date().getHours();
+    let timeOfDay = hour < 12 ? 'Доброе утро' : (hour < 18 ? 'Добрый день' : 'Добрый вечер');
+    document.getElementById('greeting').innerText = timeOfDay + ', Страна! 🌊';
+  }
+  function updateBalance() {
+    const today = new Date().toLocaleDateString('ru-RU');
+    const diary = JSON.parse(localStorage.getItem('diary') || '[]');
+    const actDiary = JSON.parse(localStorage.getItem('actDiary') || '[]');
+    const calc = JSON.parse(localStorage.getItem('calcData') || 'null');
+    const eaten = diary.filter(d => d.date === today).reduce((sum, d) => sum + d.cal, 0);
+    const burned = actDiary.filter(d => d.date === today).reduce((sum, d) => sum + d.cal, 0);
+    document.getElementById('balEaten').textContent = eaten + ' ккал';
+    document.getElementById('balBurned').textContent = burned + ' ккал';
+    const balResult = document.getElementById('balResult');
+    const todayValue = document.getElementById('todayBalanceValue');
+    const todayText = document.getElementById('todayBalanceText');
+    if (!calc || !calc.caloriesForLoss) {
+      document.getElementById('balNorm').textContent = '— ккал';
+      balResult.className = 'balance-result';
+      balResult.textContent = 'Сначала сделайте расчёт в разделе "Расчёты"';
+      todayValue.textContent = '—';
+      todayText.textContent = 'Сначала заполните данные в разделе "Расчёты"';
+      return;
+    }
+    const norm = calc.caloriesForLoss;
+    document.getElementById('balNorm').textContent = norm + ' ккал';
+    const balance = eaten - burned - norm;
+    const sign = balance > 0 ? '+' : '';
+    todayValue.textContent = sign + balance + ' ккал';
+    if (balance < -50) {
+      balResult.className = 'balance-result balance-good';
+      balResult.textContent = '✅ Отлично! Вы в дефиците — худеете!';
+      todayText.textContent = 'Вы в дефиците — худеете! 💪';
+      todayValue.style.color = '#2e7d32';
+    } else if (balance > 100) {
+      balResult.className = 'balance-result balance-bad';
+      balResult.textContent = '⚠️ Превышение на ' + balance + ' ккал';
+      todayText.textContent = 'Превышение нормы на ' + balance + ' ккал';
+      todayValue.style.color = '#c62828';
+    } else {
+      balResult.className = 'balance-result balance-ok';
+      balResult.textContent = '👌 Вы в пределах нормы';
+      todayText.textContent = 'Вы в пределах нормы';
+      todayValue.style.color = '#f57f17';
+    }
+  }
+  function addEmotion(emotion) {
+    const today = new Date().toLocaleDateString('ru-RU');
+    const time = new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+    const list = JSON.parse(localStorage.getItem('cravingEmotions') || '[]');
+    list.push({date: today, time, emotion});
+    localStorage.setItem('cravingEmotions', JSON.stringify(list));
+    loadEmotions();
+  }
+  function deleteEmotion(index) {
+    const list = JSON.parse(localStorage.getItem('cravingEmotions') || '[]');
+    if (!confirm('Удалить эту запись?')) return;
+    list.splice(index, 1);
+    localStorage.setItem('cravingEmotions', JSON.stringify(list));
+    loadEmotions();
+  }
+  function addCustomAction() {
+    const text = document.getElementById('newActionText').value.trim();
+    if (!text) { alert('Введите текст действия'); return; }
+    const saved = JSON.parse(localStorage.getItem('customActions') || '[]');
+    saved.push(text);
+    localStorage.setItem('customActions', JSON.stringify(saved));
+    document.getElementById('newActionText').value = '';
+    loadEmotions();
+    alert('Действие добавлено!');
+  }
+  function loadEmotions() {
+    const list = JSON.parse(localStorage.getItem('cravingEmotions') || '[]');
+    const today = new Date().toLocaleDateString('ru-RU');
+    const todayList = list.filter(d => d.date === today);
+    const container = document.getElementById('emotionList');
+    container.innerHTML = '';
+    if (todayList.length === 0) { container.innerHTML = '<p style="color:#888;">Сегодня вы пока ничего не записали</p>'; } 
+    else {
+      todayList.forEach((d, idx) => {
+        const globalIndex = list.indexOf(d);
+        const div = document.createElement('div');
+        div.className = 'diary-item';
+        div.innerHTML = '<span><b>' + d.time + '</b> — ' + d.emotion + '</span><button class="delete-emotion" onclick="deleteEmotion(' + globalIndex + ')">✕</button>';
+        container.appendChild(div);
+      });
+    }
+    const actContainer = document.getElementById('actionList');
+    actContainer.innerHTML = '';
+    const savedActions = JSON.parse(localStorage.getItem('customActions') || '[]');
+    const allActions = [...defaultActions, ...savedActions];
+    allActions.forEach(action => {
+      const div = document.createElement('div');
+      div.className = 'action-item';
+      div.innerText = action;
+      actContainer.appendChild(div);
+    });
+  }
+  function showAllData() {
+    const box = document.getElementById('allDataBox');
+    const d = JSON.parse(localStorage.getItem('diary') || '[]');
+    const a = JSON.parse(localStorage.getItem('actDiary') || '[]');
+    const w = JSON.parse(localStorage.getItem('waterDiary') || '[]');
+    const wt = JSON.parse(localStorage.getItem('weights') || '[]');
+    const e = JSON.parse(localStorage.getItem('cravingEmotions') || '[]');
+    const cf = JSON.parse(localStorage.getItem('customFoods') || '[]');
+    const ca = JSON.parse(localStorage.getItem('customActs') || '[]');
+    const meds = getMeds();
+    const taken = JSON.parse(localStorage.getItem('medsTaken') || '{}');
+    let html = '<div class="summary"><h3 style="margin-top:0;">📊 Все сохранённые данные</h3>';
+    html += '<b>Еда (записей):</b> ' + d.length + '<br>';
+    html += '<b>Движения (записей):</b> ' + a.length + '<br>';
+    html += '<b>Вода (стаканов):</b> ' + w.length + '<br>';
+    html += '<b>Вес (записей):</b> ' + wt.length + '<br>';
+    html += '<b>Эмоции (записей):</b> ' + e.length + '<br>';
+    html += '<b>Свои блюда:</b> ' + cf.length + '<br>';
+    html += '<b>Свои занятия:</b> ' + ca.length + '<br>';
+    html += '<b>Препараты:</b> ' + meds.length + '<br><br>';
+    html += '<details><summary style="cursor:pointer; color:#163B58; font-weight:bold;">📋 Записи еды</summary><div style="max-height:200px; overflow:auto; margin-top:8px;">';
+    d.forEach(x => { html += x.date + ' ' + x.time + ' — ' + x.name + ' (' + x.grams + 'г, ' + x.cal + ' ккал)<br>'; });
+    html += '</div></details>';
+    html += '<details><summary style="cursor:pointer; color:#163B58; font-weight:bold;">🏃 Записи движений</summary><div style="max-height:200px; overflow:auto; margin-top:8px;">';
+    a.forEach(x => { html += x.date + ' ' + x.time + ' — ' + x.name + ' (' + x.minutes + ' мин, ' + x.cal + ' ккал)<br>'; });
+    html += '</div></details>';
+    html += '<details><summary style="cursor:pointer; color:#163B58; font-weight:bold;">⚖️ Записи веса</summary><div style="max-height:200px; overflow:auto; margin-top:8px;">';
+    wt.forEach(x => { html += x.date + ' — ' + x.val + ' кг<br>'; });
+    html += '</div></details>';
+    html += '<details><summary style="cursor:pointer; color:#163B58; font-weight:bold;">💧 Записи воды</summary><div style="max-height:200px; overflow:auto; margin-top:8px;">';
+    w.forEach(x => { html += x.date + ' ' + x.time + ' — ' + x.amount + ' мл<br>'; });
+    html += '</div></details>';
+    html += '<details><summary style="cursor:pointer; color:#163B58; font-weight:bold;">🍫 Эмоции</summary><div style="max-height:200px; overflow:auto; margin-top:8px;">';
+    e.forEach(x => { html += x.date + ' ' + x.time + ' — ' + x.emotion + '<br>'; });
+    html += '</div></details>';
+    html += '<details><summary style="cursor:pointer; color:#163B58; font-weight:bold;">💊 Препараты и приём</summary><div style="max-height:200px; overflow:auto; margin-top:8px;">';
+    meds.forEach(m => { html += m.type === 'preventive' ? 'Профилактический: ' : 'Медицинский: '; html += m.name + (m.note ? ' (' + m.note + ')' : '') + '<br>'; });
+    Object.keys(taken).sort().reverse().forEach(dt => { html += dt + ' — выпито: ' + (taken[dt].length || 0) + '<br>'; });
+    html += '</div></details>';
+    html += '</div>';
+    box.innerHTML = html;
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
+  function clearAllData() {
+    if (!confirm('Удалить ВСЕ данные приложения? Дневники, вес, воду, препараты, эмоции, свои блюда — всё будет стёрто. Отменить нельзя.')) return;
+    const keys = ['diary','actDiary','waterDiary','weights','cravingEmotions','customFoods','customActs','customActions','calcData','waterGoal','meds','medsTaken'];
+    keys.forEach(k => localStorage.removeItem(k));
+    alert('Все данные удалены. Приложение начнёт с чистого листа.');
+    location.reload();
+  }
+  function initDefaultMeds() {
+    if (localStorage.getItem('meds') === null) {
+      localStorage.setItem('meds', JSON.stringify(defaultPreventive.map(m => ({name: m.name, note: m.note, type: 'preventive'}))));
+    }
+  }
+  window.onload = function() {
+    setGreeting();
+    initDefaultMeds();
+    const saved = localStorage.getItem('calcData');
+    if (saved) {
+      const d = JSON.parse(saved);
+      document.getElementById('height').value = d.h;
+      document.getElementById('currentWeight').value = d.w;
+      document.getElementById('goalWeight').value = d.gw;
+      document.getElementById('age').value = d.a;
+      document.getElementById('gender').value = d.g;
+      document.getElementById('activity').value = d.act;
+    }
+    document.getElementById('wDate').value = new Date().toISOString().slice(0,10);
+    loadFoodList();
+    loadDiary();
+    loadActivityList();
+    loadActDiary();
+    renderWeights();
+    updateBalance();
+    updateWater();
+    loadEmotions();
+    loadMedsLists();
+    loadTodayMeds();
+    loadMedsHistory();
+  };
+</script>
+</body>
+</html>
